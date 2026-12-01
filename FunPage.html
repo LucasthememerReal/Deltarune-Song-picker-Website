@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deltarune Song-Picker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bitcount+Ink:wght@100..900&family=Clarity+City:ital,wght@0,100..900;1,100..900&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Press+Start+2P&family=Redaction+35:ital,wght@0,400;0,700;1,400&family=Roboto+Slab:wght@100..900&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="Images/Undertale_red_soul.svg (1).webp">
+<style>
+    body {
+        font-family: 'Google Sans', cursive;
+        background-image: url('Images/5rdhawl1tfbh1.gif');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        color: #fff;
+        text-align: center;
+        padding: 20px;
+    }
+    h1 {
+        font-size: 2em;
+        margin-bottom: 20px;
+        text-shadow: 0 0 5px rgb(0, 234, 255), 0 0 10px rgb(0, 255, 234), 0 0 20px rgb(0, 149, 255);
+    }
+    p {
+        font-size: 1.2em;
+        margin-bottom: 20px;
+        text-shadow: 0 0 5px rgb(0, 234, 255), 0 0 10px rgb(0, 255, 234), 0 0 20px rgb(0, 149, 255);
+    }
+    h1text {
+        font-size: 1.5em;
+        margin-bottom: 20px;
+        text-shadow: 0 0 5px rgb(0, 234, 255), 0 0 10px rgb(0, 255, 234), 0 0 20px rgb(0, 149, 255);
+    }
+    .wheel-section {
+        margin: 40px auto;
+        max-width: 900px;
+    }
+    .wheel-stage {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 320px) minmax(0, 1fr);
+        grid-template-areas: "kris wheel susie";
+        align-items: center;
+        gap: clamp(8px, 2vw, 24px);
+        margin: 24px auto;
+    }
+    .dancing-character {
+        width: 100%;
+        max-width: 180px;
+        max-height: 260px;
+        object-fit: contain;
+        justify-self: center;
+    }
+    .kris-dancing {
+        grid-area: kris;
+    }
+    .susie-dancing {
+        grid-area: susie;
+    }
+    .wheel-wrap {
+        position: relative;
+        grid-area: wheel;
+        width: min(320px, 85vw);
+        aspect-ratio: 1;
+        margin: 0 auto;
+    }
+    .wheel {
+        position: absolute;
+        inset: 0;
+        border: 6px solid #fff;
+        border-radius: 50%;
+        box-shadow: 0 0 18px rgba(0, 234, 255, 0.7);
+        will-change: transform;
+        transform: rotate(0deg);
+        transition: transform 8s cubic-bezier(0.12, 0.78, 0.32, 1);
+    }
+    .wheel-label {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 82px;
+        color: #fff;
+        font-size: 0.75rem;
+        font-weight: 700;
+        line-height: 1.1;
+        text-align: center;
+        white-space: pre-line;
+        text-shadow: 0 1px 3px #000;
+        transform: translate(-50%, -50%);
+        transition: transform 8s cubic-bezier(0.12, 0.78, 0.32, 1);
+        pointer-events: none;
+    }
+    .wheel-pointer {
+        position: absolute;
+        z-index: 1;
+        top: -10px;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-left: 16px solid transparent;
+        border-right: 16px solid transparent;
+        border-top: 30px solid #fff;
+        transform: translateX(-50%);
+        filter: drop-shadow(0 2px 3px #000);
+    }
+    #spin-button {
+        padding: 12px 24px;
+        border: 0;
+        border-radius: 6px;
+        background: #00eaff;
+        color: #00131a;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    #spin-button:disabled {
+        cursor: wait;
+        opacity: 0.7;
+    }
+    #wheel-result {
+        min-height: 1.5em;
+        font-weight: 700;
+    }
+    #song-dialog {
+        max-width: min(380px, calc(100vw - 48px));
+        border: 2px solid #00eaff;
+        border-radius: 12px;
+        background: #10212c;
+        color: #fff;
+        text-align: center;
+        box-shadow: 0 0 24px rgba(0, 234, 255, 0.45);
+    }
+    #song-dialog::backdrop {
+        background: rgba(0, 0, 0, 0.75);
+    }
+    #song-dialog a,
+    #song-dialog button {
+        display: inline-block;
+        margin: 8px;
+        padding: 10px 16px;
+        border: 0;
+        border-radius: 6px;
+        background: #00eaff;
+        color: #00131a;
+        font: inherit;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+    }
+    #song-dialog .dialog-close {
+        background: #263d4a;
+        color: #fff;
+    }
+    @media (max-width: 700px) {
+        .wheel-stage {
+            grid-template-columns: 1fr 1fr;
+            grid-template-areas:
+                "wheel wheel"
+                "kris susie";
+        }
+        .dancing-character {
+            width: clamp(90px, 34vw, 160px);
+        }
+    }
+</style>
+</head>
+<body>
+    <h1>Deltarune Song-Picker</h1>
+    <section class="wheel-section" aria-labelledby="wheel-title">
+        <h2 id="wheel-title">Spin for a Deltarune song!</h2>
+        <div class="wheel-stage">
+            <img class="dancing-character kris-dancing" src="Images/deltarune-kris.gif" alt="Kris dancing">
+            <div class="wheel-wrap">
+                <div class="wheel-pointer" aria-hidden="true"></div>
+                <div class="wheel" id="character-wheel" role="img" aria-label="Wheel of Deltarune soundtrack songs"></div>
+            </div>
+            <img class="dancing-character susie-dancing" src="Images/dancing-susie.gif" alt="Susie dancing">
+        </div>
+        <button id="spin-button" type="button">Spin the wheel</button>
+        <p id="wheel-result" aria-live="polite">Which song will you get?</p>
+    </section>
+    <dialog id="song-dialog" aria-labelledby="song-dialog-title">
+        <h2 id="song-dialog-title"></h2>
+        <p id="song-dialog-message"></p>
+        <a id="song-video-link" target="_blank" rel="noopener noreferrer">Find this song on YouTube</a>
+        <form method="dialog">
+            <button class="dialog-close" type="submit">Close</button>
+        </form>
+    </dialog>
+    <script>
+        const songs = [
+            { name: "Field of Hopes and Dreams", label: "Field of Hopes\nand Dreams", color: "#3158a5" },
+            { name: "Rude Buster", label: "Rude Buster", color: "#a83b8e" },
+            { name: "Scarlet Forest", label: "Scarlet Forest", color: "#39845a" },
+            { name: "THE WORLD REVOLVING", label: "THE WORLD\nREVOLVING", color: "#b74343" },
+            { name: "A CYBER'S WORLD?", label: "A CYBER'S\nWORLD?", color: "#55357f" },
+            { name: "BIG SHOT", label: "BIG SHOT", color: "#800080" },
+            { name: "Attack of the killer queen", label: "Attack of the killer queen", color: "#424b9b" },
+            { name: "Black Knife", label: "Black Knife", color: "#333344" },
+            { name: "Flower Man", label: "Flower Man", color: "#FFFF00" },
+            { name: "Festival", label: "Festival", color: "#FFA500" },
+            { name: "Hammer Of Justice", label: "Hammer Of Justice", color: "#00FF00" },
+            { name: "Guardian", label: "Guardian", color: "#FFFFFF" }
+
+        ];
+        const wheel = document.getElementById("character-wheel");
+        const spinButton = document.getElementById("spin-button");
+        const result = document.getElementById("wheel-result");
+        const songDialog = document.getElementById("song-dialog");
+        const songDialogTitle = document.getElementById("song-dialog-title");
+        const songDialogMessage = document.getElementById("song-dialog-message");
+        const songVideoLink = document.getElementById("song-video-link");
+        const segmentAngle = 360 / songs.length;
+        let rotation = 0;
+
+        wheel.style.background = `conic-gradient(${songs.map((song, index) =>
+            `${song.color} ${index * segmentAngle}deg ${(index + 1) * segmentAngle}deg`
+        ).join(", ")})`;
+
+        songs.forEach((song, index) => {
+            const label = document.createElement("span");
+            label.className = "wheel-label";
+            const angle = (index + 0.5) * segmentAngle * Math.PI / 180;
+            label.style.left = `calc(50% + ${(Math.sin(angle) * 34).toFixed(2)}%)`;
+            label.style.top = `calc(50% - ${(Math.cos(angle) * 34).toFixed(2)}%)`;
+            label.style.transform = "translate(-50%, -50%) rotate(0deg)";
+            label.textContent = song.label;
+            wheel.appendChild(label);
+        });
+
+        spinButton.addEventListener("click", () => {
+            const selectedIndex = Math.floor(Math.random() * songs.length);
+            const selectedCenter = (selectedIndex + 0.5) * segmentAngle;
+            const targetAngle = (360 - selectedCenter) % 360;
+            const extraRotation = (targetAngle - (rotation % 360) + 360) % 360;
+            rotation += 9 * 360 + extraRotation;
+
+            spinButton.disabled = true;
+            result.textContent = "Spinning...";
+            requestAnimationFrame(() => {
+                wheel.querySelectorAll(".wheel-label").forEach(label => {
+                    label.style.transform = `translate(-50%, -50%) rotate(${-rotation}deg)`;
+                });
+                wheel.style.transform = `rotate(${rotation}deg)`;
+            });
+        });
+
+        wheel.addEventListener("transitionend", event => {
+            if (event.target !== wheel || event.propertyName !== "transform") return;
+
+            const selectedIndex = Math.floor(
+                ((360 - (rotation % 360)) % 360) / segmentAngle
+            );
+            const song = songs[selectedIndex];
+            result.textContent = `You got: ${song.name}`;
+            songDialogTitle.textContent = song.name;
+            songDialogMessage.textContent = "Want to watch this song?";
+            songVideoLink.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(
+                `${song.name} DELTARUNE soundtrack Toby Fox`
+            )}`;
+            songDialog.showModal();
+            spinButton.disabled = false;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deltarune Song-Picker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bitcount+Ink:wght@100..900&family=Clarity+City:ital,wght@0,100..900;1,100..900&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Press+Start+2P&family=Redaction+35:ital,wght@0,400;0,700;1,400&family=Roboto+Slab:wght@100..900&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="Images/Undertale_red_soul.svg (1).webp">
+<style>
+    body {
+        font-family: 'Google Sans', cursive;
+        background-image: url('Images/5rdhawl1tfbh1.gif');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        color: #fff;
+        text-align: center;
+        padding: 20px;
+    }
+    h1 {
+        font-size: 2em;
+        margin-bottom: 20px;
+        text-shadow: 0 0 5px rgb(0, 234, 255), 0 0 10px rgb(0, 255, 234), 0 0 20px rgb(0, 149, 255);
+    }
+    p {
+        font-size: 1.5em;
+        margin-bottom: 20px;
+        text-shadow: 0 0 5px rgb(0, 234, 255), 0 0 10px rgb(0, 255, 234), 0 0 20px rgb(0, 149, 255);
+    }
+    #loading-screen {
+        position: fixed;
+        z-index: 10;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(circle, #142238 0%, #05070d 70%, #000 100%);
+        opacity: 1;
+        transition: opacity 600ms ease;
+    }
+    #loading-screen.is-hidden {
+        opacity: 0;
+        pointer-events: none;
+    }
+    .loading-content {
+        display: grid;
+        justify-items: center;
+        gap: 20px;
+        padding: 24px;
+    }
+    .loading-logo {
+        margin: 0;
+        font-family: 'Press Start 2P', monospace;
+        font-size: clamp(1.25rem, 5vw, 2.5rem);
+        letter-spacing: 0.08em;
+        color: #fff;
+        text-shadow: 0 0 8px #00eaff, 0 0 20px #007bff;
+    }
+    .loading-rare-image {
+        display: none;
+        width: min(320px, 75vw);
+        max-height: 40vh;
+        object-fit: contain;
+        image-rendering: pixelated;
+        filter: drop-shadow(0 0 16px rgba(0, 234, 255, 0.65));
+    }
+    html.rare-loading .loading-logo,
+    html.rare-loading .loading-soul-ring {
+        display: none;
+    }
+    html.rare-loading .loading-rare-image {
+        display: block;
+    }
+    .loading-soul-ring {
+        display: grid;
+        width: 76px;
+        aspect-ratio: 1;
+        place-items: center;
+        border: 3px solid rgba(0, 234, 255, 0.75);
+        border-top-color: transparent;
+        border-radius: 50%;
+        animation: loading-spin 1s linear infinite;
+    }
+    .loading-soul {
+        width: 30px;
+        height: 30px;
+        image-rendering: pixelated;
+    }
+    .loading-message {
+        margin: 0;
+        font-size: 1rem;
+    }
+    .loading-progress {
+        width: min(320px, 80vw);
+        height: 14px;
+        overflow: hidden;
+        border: 2px solid rgba(255, 255, 255, 0.8);
+        border-radius: 999px;
+        background: #101522;
+    }
+    .loading-progress-fill {
+        width: 0;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #00a9ff, #00f0ff);
+        box-shadow: 0 0 12px #00eaff;
+    }
+    @keyframes loading-spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        #loading-screen {
+            transition-duration: 1ms;
+        }
+        .loading-soul-ring {
+            animation: none;
+        }
+    }
+</style>
+<script>
+    if (Math.random() < 0.1) {
+        document.documentElement.classList.add("rare-loading");
+    }
+</script>
+<noscript><style>#loading-screen { display: none !important; }</style></noscript>
+</head>
+<body>
+    <div id="loading-screen" role="status" aria-live="polite">
+        <div class="loading-content">
+            <p class="loading-logo">DELTARUNE</p>
+            <img class="loading-rare-image" src="Images/Skarmbild_2026-05-14_192719.webp" alt="Frank">
+            <div class="loading-soul-ring" aria-hidden="true">
+                <img class="loading-soul" src="Images/Undertale_red_soul.svg (1).webp" alt="">
+            </div>
+            <div class="loading-progress" id="loading-progress" role="progressbar" aria-label="Loading website" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="loading-progress-fill" id="loading-progress-fill"></div>
+            </div>
+            <p class="loading-message"><span id="loading-progress-text">0</span>%</p>
+        </div>
+    </div>
+    <h1>Deltarune Song-Picker</h1>
+    <p>Welcome to the Deltarune Song-Picker!</p>
+    <img src="Images/key-art.gif" alt="Key Art" style="display: block; max-width: 50%; height: auto; margin: 0 auto 20px; border-radius: 10px; box-shadow: 0 0 20px rgba(0, 234, 255, 0.5);">
+    <button onclick="window.location.href='FunPage.html'" style="display: block; margin: 0 auto; color: #000; background-color: #00eaff; border: none; border-radius: 5px; cursor: pointer; box-shadow: 0 0 10px rgba(0, 234, 255, 0.5);">Go to Fun Page</button>
+    <script>
+        const loadingScreen = document.getElementById("loading-screen");
+        const progressBar = document.getElementById("loading-progress");
+        const progressFill = document.getElementById("loading-progress-fill");
+        const progressText = document.getElementById("loading-progress-text");
+        const loadingStartedAt = performance.now();
+        const minimumLoadingTime = 1800;
+        let pageLoaded = document.readyState === "complete";
+        let progress = 0;
+        let completionStartedAt = null;
+        let progressAtCompletion = 0;
+
+        function updateLoadingProgress(now) {
+            const elapsed = now - loadingStartedAt;
+
+            if (pageLoaded && elapsed >= minimumLoadingTime && completionStartedAt === null) {
+                completionStartedAt = now;
+                progressAtCompletion = progress;
+            }
+
+            if (completionStartedAt !== null) {
+                const completion = Math.min(1, (now - completionStartedAt) / 450);
+                progress = progressAtCompletion + (100 - progressAtCompletion) * completion;
+            } else {
+                progress = Math.min(90, (elapsed / minimumLoadingTime) * 90);
+            }
+
+            const displayedProgress = Math.floor(progress);
+            progressFill.style.width = `${progress}%`;
+            progressBar.setAttribute("aria-valuenow", displayedProgress);
+            progressText.textContent = displayedProgress;
+
+            if (progress >= 100) {
+                loadingScreen.classList.add("is-hidden");
+                loadingScreen.setAttribute("aria-hidden", "true");
+                window.setTimeout(() => loadingScreen.remove(), 650);
+                return;
+            }
+
+            requestAnimationFrame(updateLoadingProgress);
+        }
+
+        if (!pageLoaded) {
+            window.addEventListener("load", () => pageLoaded = true, { once: true });
+        }
+        requestAnimationFrame(updateLoadingProgress);
+    </script>
+</body>
+</html>
